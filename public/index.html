@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICESU - Student & Exco Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        icesu: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                            950: '#172554',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .fade-in { animation: fadeIn 0.25s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-icesu-600 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Custom Modal Container -->
+    <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden items-center justify-center p-4 transition-opacity">
+        <div id="modal-content" class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-100 transform transition-all scale-95 opacity-0"></div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- AUTHENTICATION GATEWAY (SIGN IN / SIGN UP) -->
+    <!-- ========================================== -->
+    <div id="auth-screen" class="min-h-screen bg-gradient-to-br from-icesu-950 via-icesu-900 to-icesu-800 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-5xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+            
+            <!-- Left Institutional Branding Panel (5 Cols) -->
+            <div class="lg:col-span-5 bg-icesu-700 p-8 sm:p-10 text-white flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute -right-16 -top-16 w-64 h-64 bg-icesu-600 rounded-full opacity-50"></div>
+                <div class="absolute -left-16 -bottom-16 w-64 h-64 bg-icesu-800 rounded-full opacity-50"></div>
+                
+                <div class="relative z-10">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-12 h-12 bg-white text-icesu-700 rounded-xl flex items-center justify-center font-display font-extrabold text-2xl shadow-md">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                        </div>
+                        <div>
+                            <h1 class="font-display font-bold text-2xl tracking-tight">ICESU PORTAL</h1>
+                            <p class="text-icesu-200 text-xs uppercase tracking-wider font-medium">Students & Excos Dashboard</p>
+                        </div>
+                    </div>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold leading-tight mb-4">Unified Campus Management System</h2>
+                    <p class="text-icesu-100 text-xs sm:text-sm leading-relaxed mb-6">New students can create an official portal profile, register courses, and pay dues. Student Union Excos can monitor student registrations, dues clearance, and campus bulletins.</p>
+
+                    <!-- Quick Access Format Box (Last 3/4 Digits Blurred) -->
+                    <div class="bg-icesu-800/70 border border-icesu-600/60 rounded-2xl p-4 text-xs space-y-2.5 backdrop-blur-xs">
+                        <p class="font-bold text-amber-300 uppercase tracking-wider text-[11px]"><i class="fa-solid fa-key mr-1.5"></i> Quick Access Format Guide</p>
+                        <div class="flex items-center justify-between bg-icesu-900/60 px-3 py-2 rounded-xl">
+                            <span class="text-icesu-200 font-medium">Student ID Format:</span>
+                            <span class="font-mono font-bold text-white">Student_<span class="blur-[4px] select-none bg-white/20 px-1 rounded">0142</span></span>
+                        </div>
+                        
+                        <p class="text-[11px] text-icesu-200/90 leading-snug pt-0.5">
+                            <i class="fa-solid fa-shield-halved text-amber-300 mr-1"></i> New sign-ups require Exco approval before full portal modules unlock.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="relative z-10 mt-8 pt-4 border-t border-icesu-600/50 text-xs text-icesu-200 flex justify-between items-center">
+                    <span>2026/2027 Session • TOF & CAVIDEL</span>
+                    <span>EKSU Dept. of Finance</span>
+                </div>
+            </div>
+
+            <!-- Right Auth Forms Panel (7 Cols) -->
+            <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center bg-white">
+                
+                <!-- Auth Mode Switcher Tabs -->
+                <div class="flex p-1 bg-slate-100 rounded-xl mb-6 border border-slate-200/70">
+                    <button type="button" id="tab-btn-signin" onclick="switchAuthTab('signin')" class="flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-lg bg-white text-icesu-700 shadow-xs transition-all">
+                        <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Student / Exco Sign In
+                    </button>
+                    <button type="button" id="tab-btn-signup" onclick="switchAuthTab('signup')" class="flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-lg text-slate-500 hover:text-slate-800 transition-all">
+                        <i class="fa-solid fa-user-plus mr-1.5"></i> New Student Sign Up
+                    </button>
+                </div>
+
+                <!-- SIGN IN FORM -->
+                <form id="signin-form" class="space-y-4 fade-in">
+                    <div>
+                        <h3 class="font-display text-xl font-bold text-slate-900">Portal Sign In</h3>
+                        <p class="text-slate-500 text-xs mt-0.5">Students and Excos sign in with email and password</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Email Address</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-id-badge"></i>
+                            </span>
+                            <input type="email" id="login-id" required placeholder="you@example.com" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-icesu-600 focus:bg-white transition-all">
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600">Password</label>
+                            <a href="#" onclick="resetPassword(); return false;" class="text-xs font-medium text-icesu-600 hover:text-icesu-700">Forgot password?</a>
+                        </div>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-lock"></i>
+                            </span>
+                            <input type="password" id="login-pass" required placeholder="Enter your password" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-icesu-600 focus:bg-white transition-all">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 px-4 bg-icesu-600 hover:bg-icesu-700 text-white font-semibold rounded-xl shadow-lg shadow-icesu-600/25 transition-all flex items-center justify-center gap-2 mt-2">
+                        <span>Sign In to Dashboard</span>
+                        <i class="fa-solid fa-arrow-right text-sm"></i>
+                    </button>
+                    <p class="text-center text-xs text-slate-500">
+                        Exco signing in for the first time?
+                        <button type="button" onclick="openExcoSetup()" class="font-semibold text-icesu-600 hover:text-icesu-700">Set up your login</button>
+                    </p>
+                    <p id="cloud-sync-status" class="text-center text-[11px] text-slate-400 pt-1">
+                        <i class="fa-solid fa-cloud-arrow-up text-icesu-500 mr-1"></i> Connecting to the ICESU database...
+                    </p>
+                </form>
+
+                <!-- NEW STUDENT SIGN UP FORM -->
+                <form id="signup-form" class="hidden space-y-3.5 fade-in">
+                    <div>
+                        <h3 class="font-display text-xl font-bold text-slate-900" id="signup-heading">New Student Onboarding</h3>
+                        <p id="signup-intro" class="text-slate-500 text-xs mt-0.5">Create your ICESU student portal account to generate your Matric ID</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">Full Name</label>
+                            <input type="text" id="reg-fullname" required placeholder="e.g. Chinedu Okeke" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-icesu-600 focus:bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">Student ID (Student_xxxx)</label>
+                            <input type="text" id="reg-matric" required placeholder="e.g. Student_1024" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-icesu-600 focus:bg-white">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">Department / Programme (EKSU)</label>
+                            <select id="reg-dept" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-icesu-600 focus:bg-white">
+                                <optgroup label="Faculty of Management Sciences">
+                                    <option value="Finance (DSTFMA / EFMTP)">Finance (DSTFMA / EFMTP)</option>
+                                    <option value="Banking & Finance">Banking & Finance</option>
+                                    <option value="Accounting">Accounting</option>
+                                    <option value="Business Administration">Business Administration</option>
+                                    <option value="Actuarial Science">Actuarial Science</option>
+                                    <option value="Entrepreneurship">Entrepreneurship</option>
+                                    <option value="Insurance">Insurance</option>
+                                    <option value="Cooperative Studies">Cooperative Studies</option>
+                                    <option value="Marketing">Marketing</option>
+                                    <option value="Industrial Relations & Personnel Management">Industrial Relations & Personnel Management</option>
+                                </optgroup>
+                                <optgroup label="Faculty of Social Sciences">
+                                    <option value="Economics">Economics</option>
+                                    <option value="Political Science">Political Science</option>
+                                    <option value="Sociology">Sociology</option>
+                                    <option value="Psychology">Psychology</option>
+                                    <option value="Geography & Planning Science">Geography & Planning Science</option>
+                                    <option value="Tourism Studies">Tourism Studies</option>
+                                    <option value="Environmental Management">Environmental Management</option>
+                                </optgroup>
+                                <optgroup label="Faculty of Multidisciplinary Studies">
+                                    <option value="Mass Communication">Mass Communication</option>
+                                    <option value="Public Administration">Public Administration</option>
+                                    <option value="International Relations">International Relations</option>
+                                    <option value="Intelligence & Security Studies">Intelligence & Security Studies</option>
+                                    <option value="Peace & Conflict Resolution">Peace & Conflict Resolution</option>
+                                    <option value="Social Work">Social Work</option>
+                                </optgroup>
+                                <optgroup label="Faculty of Science">
+                                    <option value="Computer Science">Computer Science</option>
+                                    <option value="Biochemistry">Biochemistry</option>
+                                    <option value="Microbiology">Microbiology</option>
+                                    <option value="Chemistry">Chemistry</option>
+                                    <option value="Industrial Chemistry">Industrial Chemistry</option>
+                                    <option value="Physics">Physics</option>
+                                    <option value="Mathematics">Mathematics</option>
+                                    <option value="Statistics">Statistics</option>
+                                    <option value="Geology">Geology</option>
+                                    <option value="Plant Science & Biotechnology">Plant Science & Biotechnology</option>
+                                    <option value="Zoology & Environmental Biology">Zoology & Environmental Biology</option>
+                                    <option value="Science Laboratory Technology (SLT)">Science Laboratory Technology (SLT)</option>
+                                </optgroup>
+                                <optgroup label="Faculty of Engineering">
+                                    <option value="Civil Engineering">Civil Engineering</option>
+                                    <option value="Computer Engineering">Computer Engineering</option>
+                                    <option value="Electrical / Electronic Engineering">Electrical / Electronic Engineering</option>
+                                    <option value="Mechanical Engineering">Mechanical Engineering</option>
+                                </optgroup>
+                                <optgroup label="Faculty of Law">
+                                    <option value="Law (LL.B)">Law (LL.B)</option>
+                                </optgroup>
+                                <optgroup label="College of Medicine (Basic & Clinical Sciences)">
+                                    <option value="Medicine & Surgery (MBBS)">Medicine & Surgery (MBBS)</option>
+                                    <option value="Nursing Science">Nursing Science</option>
+                                    <option value="Medical Laboratory Science">Medical Laboratory Science</option>
+                                    <option value="Anatomy">Anatomy</option>
+                                    <option value="Physiology">Physiology</option>
+                                </optgroup>
+                                <optgroup label="Faculty of Arts">
+                                    <option value="English & Literary Studies">English & Literary Studies</option>
+                                    <option value="History & International Studies">History & International Studies</option>
+                                    <option value="Linguistics & Nigerian Languages">Linguistics & Nigerian Languages</option>
+                                    <option value="Theatre & Media Arts">Theatre & Media Arts</option>
+                                    <option value="Philosophy">Philosophy</option>
+                                    <option value="Religious Studies (CRS / IRS & Arabic)">Religious Studies (CRS / IRS & Arabic)</option>
+                                    <option value="French">French</option>
+                                </optgroup>
+                                <optgroup label="Faculty of Agricultural Sciences">
+                                    <option value="Agricultural Economics & Extension Services">Agricultural Economics & Extension Services</option>
+                                    <option value="Animal Production & Health Sciences">Animal Production & Health Sciences</option>
+                                    <option value="Crop, Horticulture & Landscape Design">Crop, Horticulture & Landscape Design</option>
+                                    <option value="Soil Resources & Environmental Management">Soil Resources & Environmental Management</option>
+                                    <option value="Forestry Resources & Wildlife Management">Forestry Resources & Wildlife Management</option>
+                                    <option value="Fisheries & Aquaculture Management">Fisheries & Aquaculture Management</option>
+                                    <option value="Food Science & Technology">Food Science & Technology</option>
+                                </optgroup>
+                                <optgroup label="Faculty of Education">
+                                    <option value="Educational Management">Educational Management</option>
+                                    <option value="Guidance & Counselling">Guidance & Counselling</option>
+                                    <option value="Business Education">Business Education</option>
+                                    <option value="Computer Science Education">Computer Science Education</option>
+                                    <option value="Economics Education">Economics Education</option>
+                                    <option value="English Education">English Education</option>
+                                    <option value="Library & Information Science">Library & Information Science</option>
+                                    <option value="Human Kinetics & Health Education">Human Kinetics & Health Education</option>
+                                    <option value="Adult Education">Adult Education</option>
+                                    <option value="Vocational & Technical Education">Vocational & Technical Education</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">Academic Level</label>
+                            <select id="reg-level" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-icesu-600 focus:bg-white">
+                                <option value="100 Level">100 Level</option>
+                                <option value="200 Level">200 Level</option>
+                                <option value="300 Level">300 Level</option>
+                                <option value="400 Level">400 Level</option>
+                                <option value="500 Level">500 Level</option>
+                                <option value="Postgraduate (PGD / M.Sc / DSTFMA)">Postgraduate (PGD / M.Sc / DSTFMA)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="signup-credentials" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">Email Address</label>
+                            <input type="email" id="reg-email" required placeholder="student@icesu.edu.ng" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-icesu-600 focus:bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">Create Password</label>
+                            <input type="password" id="reg-pass" required minlength="8" placeholder="Min. 8 characters" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-icesu-600 focus:bg-white">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 px-4 bg-icesu-600 hover:bg-icesu-700 text-white font-semibold rounded-xl shadow-lg shadow-icesu-600/25 transition-all flex items-center justify-center gap-2 mt-2">
+                        <i class="fa-solid fa-user-check"></i>
+                        <span id="signup-submit-label">Create Student Account</span>
+                    </button>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MAIN PORTAL APPLICATION (STUDENT & EXCO)   -->
+    <!-- ========================================== -->
+    <div id="portal-app" class="hidden min-h-screen flex flex-col lg:flex-row">
+        
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden backdrop-blur-xs"></div>
+
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-icesu-900 text-white flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 shadow-xl">
+            <!-- Brand Header -->
+            <div class="p-6 flex items-center justify-between border-b border-icesu-800/80">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-white text-icesu-800 rounded-xl flex items-center justify-center font-display font-extrabold text-xl shadow-sm">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div>
+                        <span class="font-display font-extrabold text-xl tracking-tight block leading-none">ICESU</span>
+                        <span id="sidebar-role-badge" class="text-[11px] text-icesu-300 uppercase tracking-widest font-semibold">Student Portal</span>
+                    </div>
+                </div>
+                <button onclick="toggleSidebar()" class="lg:hidden text-icesu-300 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Active User Mini Card -->
+            <div class="p-4 mx-4 mt-4 bg-icesu-800/60 rounded-2xl border border-icesu-700/50 flex items-center gap-3">
+                <img id="sidebar-avatar" src="https://placehold.co/100x100/dbeafe/1e40af?text=AO" alt="User Avatar" class="w-11 h-11 rounded-full object-cover border-2 border-icesu-400">
+                <div class="overflow-hidden">
+                    <p id="sidebar-user-name" class="font-semibold text-sm text-white truncate">Adebayo Oluwaseun</p>
+                    <p id="sidebar-user-dept" class="text-xs text-icesu-300 truncate">B.Sc. Computer Science</p>
+                    <span id="sidebar-user-status" class="inline-block mt-1 px-2 py-0.5 bg-icesu-600/60 text-icesu-100 text-[10px] font-medium rounded-full">400 Level • Active</span>
+                </div>
+            </div>
+
+            <!-- STUDENT NAVIGATION LINKS -->
+            <nav id="student-nav" class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+                <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-icesu-400 mb-2">Student Menu</p>
+                
+                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-icesu-600 text-white shadow-md">
+                    <i class="fa-solid fa-gauge-high w-5 text-center"></i>
+                    <span>Dashboard (v1)</span>
+                </button>
+
+                <button onclick="switchTab('courses')" data-tab="courses" data-requires-verify="true" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-icesu-200 hover:bg-icesu-800/70 hover:text-white transition-all">
+                    <i class="fa-solid fa-book-open w-5 text-center"></i>
+                    <span>Course Registration</span>
+                    <i class="verify-lock-icon hidden fa-solid fa-lock ml-auto text-[11px] text-amber-300"></i>
+                </button>
+
+                <button onclick="switchTab('results')" data-tab="results" data-requires-verify="true" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-icesu-200 hover:bg-icesu-800/70 hover:text-white transition-all">
+                    <i class="fa-solid fa-chart-line w-5 text-center"></i>
+                    <span>Results & Transcript</span>
+                    <i class="verify-lock-icon hidden fa-solid fa-lock ml-auto text-[11px] text-amber-300"></i>
+                </button>
+
+                <button onclick="switchTab('timetable')" data-tab="timetable" data-requires-verify="true" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-icesu-200 hover:bg-icesu-800/70 hover:text-white transition-all">
+                    <i class="fa-solid fa-calendar-days w-5 text-center"></i>
+                    <span>Class Timetable</span>
+                    <i class="verify-lock-icon hidden fa-solid fa-lock ml-auto text-[11px] text-amber-300"></i>
+                </button>
+
+                <button onclick="switchTab('finance')" data-tab="finance" data-requires-verify="true" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-icesu-200 hover:bg-icesu-800/70 hover:text-white transition-all">
+                    <i class="fa-solid fa-wallet w-5 text-center"></i>
+                    <span>Tuition & Exco Dues</span>
+                    <span id="nav-due-badge" class="ml-auto bg-amber-400 text-icesu-950 text-[10px] font-bold px-1.5 py-0.5 rounded-md">Due</span>
+                </button>
+
+                <p class="px-3 pt-4 text-[11px] font-semibold uppercase tracking-wider text-icesu-400 mb-2">Account</p>
+
+                <button onclick="switchTab('profile')" data-tab="profile" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-icesu-200 hover:bg-icesu-800/70 hover:text-white transition-all">
+                    <i class="fa-solid fa-user-gear w-5 text-center"></i>
+                    <span>Student Profile</span>
+                </button>
+            </nav>
+
+            <!-- EXCO ADMIN NAVIGATION LINKS -->
+            <nav id="exco-nav" class="hidden flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+                <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-amber-300 mb-2">Exco Command Center</p>
+                
+                <button onclick="switchTab('exco-overview')" data-tab="exco-overview" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-icesu-600 text-white shadow-md">
+                    <i class="fa-solid fa-shield-halved w-5 text-center"></i>
+                    <span>Exco Overview</span>
+                </button>
+
+                <button onclick="switchTab('exco-students')" data-tab="exco-students" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-icesu-200 hover:bg-icesu-800/70 hover:text-white transition-all">
+                    <i class="fa-solid fa-users w-5 text-center"></i>
+                    <span>Student Directory</span>
+                </button>
+
+                <button onclick="switchTab('exco-bulletins')" data-tab="exco-bulletins" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-icesu-200 hover:bg-icesu-800/70 hover:text-white transition-all">
+                    <i class="fa-solid fa-bullhorn w-5 text-center"></i>
+                    <span>Manage Announcements</span>
+                </button>
+            </nav>
+
+            <!-- Logout Footer -->
+            <div class="p-4 border-t border-icesu-800/80">
+                <button onclick="signOutUser()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-icesu-200 hover:bg-red-500/20 hover:text-red-200 transition-all">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    <span>Sign Out</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Wrapper -->
+        <div class="flex-1 flex flex-col min-w-0">
+            
+            <!-- Top Header Bar -->
+            <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 id="page-title" class="font-display font-bold text-lg sm:text-xl text-slate-900">Dashboard Overview</h1>
+                            <span id="header-exco-pill" class="hidden px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">EXCO MONITOR</span>
+                        </div>
+                        <p class="text-xs text-slate-500 hidden sm:block">2026/2027 Academic Session • Harmattan Semester</p>
+                    </div>
+                </div>
+
+                <!-- Right Header Actions -->
+                <div class="flex items-center gap-2 sm:gap-4">
+                    <!-- Notifications Button -->
+                    <div class="relative">
+                        <button onclick="toggleNotifications()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-icesu-50 text-slate-600 hover:text-icesu-600 transition-colors relative">
+                            <i class="fa-regular fa-bell text-base"></i>
+                            <span class="absolute top-2 right-2 w-2 h-2 bg-icesu-600 rounded-full ring-2 ring-white"></span>
+                        </button>
+
+                        <!-- Notifications Dropdown -->
+                        <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-100 py-3 z-50">
+                            <div class="px-4 pb-2 border-b border-slate-100 flex justify-between items-center">
+                                <span class="font-semibold text-sm text-slate-800">Notifications</span>
+                                <span class="text-xs text-icesu-600 font-medium cursor-pointer" onclick="showToast('All notifications marked as read', 'success'); toggleNotifications()">Mark all read</span>
+                            </div>
+                            <div id="notif-list" class="divide-y divide-slate-100 max-h-64 overflow-y-auto"><p class="px-4 py-3 text-xs text-slate-500">No new notifications.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- User Matric / ID Pill -->
+                    <div class="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-xl border border-slate-200 bg-white">
+                        <img id="header-avatar" src="https://placehold.co/100x100/2563eb/ffffff?text=AO" alt="Avatar" class="w-7 h-7 rounded-lg">
+                        <div class="hidden sm:block text-left">
+                            <p id="header-matric" class="text-xs font-bold text-slate-800 leading-none">Student_xxxx</p>
+                            <p id="header-status-text" class="text-[10px] text-emerald-600 font-semibold mt-0.5">● Registered & Exco Verified</p>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dynamic View Container -->
+            <main class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto">
+
+                <!-- ========================================== -->
+                <!-- STUDENT TAB 1: DASHBOARD VIEW              -->
+                <!-- ========================================== -->
+                <section id="view-dashboard" class="tab-view space-y-6 fade-in">
+                    
+                    <!-- Pending Exco Verification Lock Banner (Shown when student is unverified) -->
+                    <div id="unverified-lock-banner" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 text-lg">
+                                <i class="fa-solid fa-user-lock"></i>
+                            </div>
+                            <div>
+                                <span class="inline-block px-2 py-0.5 rounded bg-amber-200 text-amber-900 text-[10px] font-bold uppercase tracking-wider mb-1">Awaiting Exco Verification</span>
+                                <h3 class="font-display font-bold text-base text-amber-950">Limited Access — Pending Approval from ICESU Excos</h3>
+                                <p class="text-xs text-amber-800 mt-0.5 leading-relaxed">Your account (<strong id="banner-student-id">Student_xxxx</strong>) has been registered. Course Registration, Results, Timetable, and Dues Payment are locked until verified by the <strong>President (Exco_001)</strong>, <strong>VP (Exco_002)</strong>, or <strong>Gen. Sec (Exco_003)</strong>.</p>
+                            </div>
+                        </div>
+                        <span class="px-3.5 py-2 rounded-xl bg-amber-200/70 text-amber-950 text-xs font-bold shrink-0 text-center">
+                            <i class="fa-solid fa-hourglass-half mr-1"></i> Pending Review
+                        </span>
+                    </div>
+
+                    <!-- Verified Registered Student Badge Banner (Shown when verified) -->
+                    <div id="verified-student-banner" class="bg-emerald-50 border border-emerald-200 rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5 text-emerald-900 text-xs sm:text-sm font-semibold">
+                            <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
+                            <span>Official Registered Student — Verified & Cleared by ICESU Executive Council</span>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold tracking-wide">FULL ACCESS ACTIVE</span>
+                    </div>
+
+                    <!-- Welcome Banner -->
+                    <div class="bg-gradient-to-r from-icesu-800 via-icesu-700 to-icesu-600 rounded-3xl p-6 sm:p-8 text-white shadow-lg shadow-icesu-900/10 relative overflow-hidden">
+                        <div class="absolute right-0 top-0 h-full w-1/3 bg-white/5 skew-x-12 transform translate-x-12 pointer-events-none"></div>
+                        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                            <div>
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-icesu-100 text-xs font-medium mb-3 backdrop-blur-xs">
+                                    <i class="fa-solid fa-sparkles text-amber-300"></i> ICESU Student Portal (#dashboard-v1)
+                                </span>
+                                <h2 id="dash-welcome-name" class="font-display text-2xl sm:text-3xl font-bold">Welcome back, Adebayo Oluwaseun!</h2>
+                                <p class="text-icesu-100 text-sm mt-1.5 max-w-xl">Monitor your semester registration, verify your ICESU Exco dues clearance, and view live announcements.</p>
+                            </div>
+                            <div class="flex flex-wrap gap-3">
+                                <button onclick="switchTab('courses')" class="px-4 py-2.5 bg-white text-icesu-800 hover:bg-icesu-50 font-semibold text-xs sm:text-sm rounded-xl shadow-sm transition-all flex items-center gap-2">
+                                    <i class="fa-solid fa-plus"></i> Register Courses
+                                </button>
+                                <button onclick="switchTab('finance')" class="px-4 py-2.5 bg-icesu-900/40 hover:bg-icesu-900/60 text-white border border-white/20 font-semibold text-xs sm:text-sm rounded-xl transition-all flex items-center gap-2">
+                                    <i class="fa-solid fa-receipt"></i> Pay Fees & Dues
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Key Metrics Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">DSTFMA Units</span>
+                                <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center"><i class="fa-solid fa-layer-group"></i></div>
+                            </div>
+                            <div class="flex items-baseline gap-2">
+                                <h3 id="dash-units-count" class="font-display text-3xl font-extrabold text-slate-900">25</h3>
+                                <span class="text-xs font-semibold text-slate-400">/ 25 Core Units</span>
+                            </div>
+                            <p class="text-xs text-slate-500 font-medium mt-2"><span id="dash-courses-count" class="text-icesu-600 font-semibold">8 Modules</span> • CAVIDEX Lab</p>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Exco Clearance</span>
+                                <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-shield-check"></i></div>
+                            </div>
+                            <div class="flex items-baseline gap-2">
+                                <h3 id="dash-clearance-status" class="font-display text-xl font-extrabold text-amber-600 mt-1">Pending Dues</h3>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-2">Monitored by ICESU Excos</p>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">TOF Sponsorship</span>
+                                <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                            </div>
+                            <h3 id="dash-balance" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">₦15,000</h3>
+                            <button onclick="switchTab('finance')" class="text-xs text-icesu-600 hover:text-icesu-700 font-semibold mt-2 inline-flex items-center gap-1">
+                                Tuition Sponsored • Clear Dues <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Split Content: Today's Schedule & Live Exco Bulletin -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
+                            <div class="flex items-center justify-between mb-5">
+                                <div>
+                                    <h3 class="font-display font-bold text-lg text-slate-900">EKSU Trading Room & Simulation Schedule</h3>
+                                    <p class="text-xs text-slate-500">Bi-Weekly Delivery • CAVIDEX Financial Markets Simulation System</p>
+                                </div>
+                                <button onclick="switchTab('timetable')" class="text-xs font-semibold text-icesu-600 hover:text-icesu-700 bg-icesu-50 px-3 py-1.5 rounded-lg">Full Timetable</button>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl bg-slate-50 border border-slate-100 gap-3">
+                                    <div class="flex items-start gap-3.5">
+                                        <div class="px-3 py-2 rounded-xl bg-icesu-600 text-white text-center min-w-[76px]">
+                                            <span class="block text-xs font-bold">09:00</span><span class="block text-[10px] text-icesu-200">AM</span>
+                                        </div>
+                                        <div>
+                                            <span class="text-xs font-bold text-icesu-700 bg-icesu-100 px-2 py-0.5 rounded-md">ETMP 101</span>
+                                            <h4 class="font-semibold text-sm text-slate-900 mt-1">Financial Market Infrastructure (CBN, SEC, NGX, FMDQ, CSCS)</h4>
+                                            <p class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-location-dot text-icesu-500 mr-1"></i> EKSU Financial Market Training Centre (Trading Room)</p>
+                                        </div>
+                                    </div>
+                                    <span class="self-start sm:self-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Completed</span>
+                                </div>
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl bg-icesu-50/60 border border-icesu-200 gap-3">
+                                    <div class="flex items-start gap-3.5">
+                                        <div class="px-3 py-2 rounded-xl bg-icesu-700 text-white text-center min-w-[76px]">
+                                            <span class="block text-xs font-bold">01:00</span><span class="block text-[10px] text-icesu-200">PM</span>
+                                        </div>
+                                        <div>
+                                            <span class="text-xs font-bold text-icesu-700 bg-white px-2 py-0.5 rounded-md border border-icesu-200">ETMP 108</span>
+                                            <h4 class="font-semibold text-sm text-slate-900 mt-1">Multi-Asset Trading Simulation & Currency Arbitrage</h4>
+                                            <p class="text-xs text-slate-600 mt-0.5"><i class="fa-solid fa-desktop text-icesu-600 mr-1"></i> CAVIDEX Live Trading Terminal</p>
+                                        </div>
+                                    </div>
+                                    <span class="self-start sm:self-center px-2.5 py-1 rounded-full text-xs font-semibold bg-icesu-600 text-white">In Progress</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Exco Bulletin Board -->
+                        <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="font-display font-bold text-lg text-slate-900">ICESU Exco Bulletin</h3>
+                                    <span class="px-2 py-0.5 bg-icesu-100 text-icesu-700 text-[10px] font-bold rounded-full">Live Updates</span>
+                                </div>
+                                <div id="student-bulletin-list" class="space-y-3 max-h-72 overflow-y-auto pr-1">
+                                    <!-- Injected via JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- STUDENT TAB 2: COURSE REGISTRATION VIEW    -->
+                <!-- ========================================== -->
+                <section id="view-courses" class="tab-view hidden space-y-6 fade-in">
+                    <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="font-display font-bold text-xl text-slate-900">DSTFMA / EFMTP Curriculum (8 Core Courses • 25 Units)</h2>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Professional Diploma in Security Trading & Financial Market Analysis (Faculty of Management Sciences, Dept. of Finance).</p>
+                        </div>
+                        <div class="flex items-center gap-4 bg-icesu-50 px-4 py-3 rounded-xl border border-icesu-100">
+                            <div>
+                                <p class="text-[11px] uppercase font-bold text-icesu-600">Total Selected Units</p>
+                                <p class="font-display font-extrabold text-xl text-icesu-950"><span id="reg-total-units">25</span> <span class="text-xs font-normal text-slate-500">/ 25 Required</span></p>
+                            </div>
+                            <button onclick="submitCourseRegistration()" class="px-4 py-2 bg-icesu-600 hover:bg-icesu-700 text-white text-xs font-semibold rounded-xl shadow-sm transition-all">
+                                Lock & Submit Form
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                        <th class="py-3.5 px-6">Course Code</th>
+                                        <th class="py-3.5 px-6">Course Title</th>
+                                        <th class="py-3.5 px-6">Semester</th>
+                                        <th class="py-3.5 px-6 text-center">Units</th>
+                                        <th class="py-3.5 px-6">Facilitator</th>
+                                        <th class="py-3.5 px-6 text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="course-list-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- STUDENT TAB 3: RESULTS & TRANSCRIPT VIEW   -->
+                <!-- ========================================== -->
+                <section id="view-results" class="tab-view hidden space-y-6 fade-in">
+                    <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="font-display font-bold text-xl text-slate-900">DSTFMA Assessment & Classification</h2>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Weighting: CA (30%) • CAVIDEX Simulation & Trading Journals (50%) • Case Presentation (20%)</p>
+                        </div>
+                        <select id="semester-select" onchange="renderResults()" class="bg-slate-50 border border-slate-200 text-slate-800 text-xs font-semibold rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-icesu-600">
+                            <option value="first_sem">First Semester (12 Credit Units)</option>
+                            <option value="second_sem">Second Semester (13 Credit Units)</option>
+                        </select>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-icesu-900 text-white text-[11px] font-bold uppercase tracking-wider">
+                                        <th class="py-3.5 px-6">Code</th>
+                                        <th class="py-3.5 px-6">Course Title</th>
+                                        <th class="py-3.5 px-6 text-center">Units</th>
+                                        <th class="py-3.5 px-6 text-center">CA (30%)</th>
+                                        <th class="py-3.5 px-6 text-center">CAVIDEX Sim (50%)</th>
+                                        <th class="py-3.5 px-6 text-center">Case Study (20%)</th>
+                                        <th class="py-3.5 px-6 text-center">Total</th>
+                                        <th class="py-3.5 px-6 text-center">Grade</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="results-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- STUDENT TAB 4: TIMETABLE VIEW              -->
+                <!-- ========================================== -->
+                <section id="view-timetable" class="tab-view hidden space-y-6 fade-in">
+                    <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
+                        <h2 class="font-display font-bold text-xl text-slate-900">8-Month Programme Structure & Trading Lab Schedule</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">EKSU Financial Market Training Centre (EKSU Trading Room) & Online Digital Sessions</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-white rounded-2xl border border-slate-200/80 p-5">
+                            <h3 class="font-display font-bold text-sm text-icesu-800 pb-2 mb-3 border-b">Months 1 – 6 (Core Instruction)</h3>
+                            <div class="p-3 rounded-xl bg-icesu-50 border border-icesu-100">
+                                <span class="text-[10px] font-bold text-icesu-700">Bi-Weekly Modules</span>
+                                <p class="font-bold text-xs text-slate-900 mt-1">ETMP 101 – ETMP 107</p>
+                                <p class="text-[11px] text-slate-500">Money Market, Capital Market, FX, & Risk Management Labs</p>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl border-2 border-icesu-500 p-5">
+                            <h3 class="font-display font-bold text-sm text-icesu-800 pb-2 mb-3 border-b">Month 7 (Integrated Review)</h3>
+                            <div class="p-3 rounded-xl bg-icesu-600 text-white">
+                                <span class="text-[10px] font-bold text-icesu-200">Preparatory Sessions</span>
+                                <p class="font-bold text-xs mt-1">Advanced Case Studies & VaR Stress Testing</p>
+                                <p class="text-[11px] text-icesu-100">EKSU Trading Room / CAVIDEX Platform</p>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200/80 p-5">
+                            <h3 class="font-display font-bold text-sm text-icesu-800 pb-2 mb-3 border-b">Month 8 (Capstone Simulation)</h3>
+                            <div class="p-3 rounded-xl bg-icesu-50 border border-icesu-100">
+                                <span class="text-[10px] font-bold text-icesu-700">Min. 60% Required to Graduate</span>
+                                <p class="font-bold text-xs text-slate-900 mt-1">ETMP 108 – Multi-Asset Capstone</p>
+                                <p class="text-[11px] text-slate-500">Portfolio Defence & Trading Journal Audit</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- STUDENT TAB 5: TUITION & EXCO DUES VIEW    -->
+                <!-- ========================================== -->
+                <section id="view-finance" class="tab-view hidden space-y-6 fade-in">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="bg-gradient-to-br from-icesu-900 to-icesu-700 rounded-2xl p-6 text-white shadow-lg flex flex-col justify-between">
+                            <div>
+                                <span class="text-xs uppercase tracking-wider text-icesu-200 font-semibold">TOF Scholarship & Union Dues</span>
+                                <h2 id="finance-outstanding" class="font-display text-3xl sm:text-4xl font-extrabold mt-2">₦15,000.00</h2>
+                                <p class="text-xs text-icesu-200 mt-1">Programme Tuition Fully Sponsored by Tunji Olowolafe Foundation (TOF). Balance reflects Student Union Exco Dues.</p>
+                            </div>
+
+                            <button id="pay-now-btn" onclick="openPaymentModal()" class="mt-6 w-full py-3 px-4 bg-white text-icesu-900 hover:bg-icesu-50 font-bold text-xs sm:text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-credit-card"></i> Pay Exco Dues
+                            </button>
+                        </div>
+
+                        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
+                            <h3 class="font-display font-bold text-lg text-slate-900 mb-4">Sponsorship & Payment Ledger</h3>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                            <th class="py-3 px-4">Reference ID</th>
+                                            <th class="py-3 px-4">Description</th>
+                                            <th class="py-3 px-4">Sponsor / Amount</th>
+                                            <th class="py-3 px-4 text-right">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="payment-history-body" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- STUDENT TAB 6: PROFILE VIEW                -->
+                <!-- ========================================== -->
+                <section id="view-profile" class="tab-view hidden space-y-6 fade-in">
+                    <div class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-xs">
+                        <h2 id="profile-full-name" class="font-display text-2xl font-bold text-slate-900"></h2>
+                        <p class="text-sm text-slate-500 mt-1">Matriculation Number: <span id="profile-matric" class="font-bold text-icesu-700"></span></p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6 pt-6 border-t border-slate-100 text-sm">
+                            <div>
+                                <p class="text-xs text-slate-400">Department</p>
+                                <p id="profile-dept" class="font-semibold text-slate-800 mt-0.5"></p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400">Level</p>
+                                <p id="profile-level" class="font-semibold text-slate-800 mt-0.5"></p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400">Student Email</p>
+                                <p id="profile-email" class="font-semibold text-slate-800 mt-0.5"></p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- EXCO ADMIN TAB 1: OVERVIEW & MONITORING    -->
+                <!-- ========================================== -->
+                <section id="view-exco-overview" class="tab-view hidden space-y-6 fade-in">
+                    <div class="bg-gradient-to-r from-icesu-950 via-icesu-900 to-icesu-800 rounded-3xl p-6 sm:p-8 text-white shadow-lg">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-bold mb-3">
+                            <i class="fa-solid fa-crown"></i> ICESU Executive Council Monitoring Console (001 • 002 • 003)
+                        </span>
+                        <h2 id="exco-welcome-title" class="font-display text-2xl sm:text-3xl font-bold">Welcome, President (001)</h2>
+                        <p class="text-icesu-200 text-sm mt-1.5 max-w-2xl">Authorized Exco access for the President (001), Vice President (002), and General Secretary (003) to monitor student enrollment across 100L–500L & Postgraduate, verify dues, and publish notices.</p>
+                    </div>
+
+                    <!-- Exco KPI Metrics -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Registered Students</span>
+                            <h3 id="exco-stat-total" class="font-display text-3xl font-extrabold text-slate-900 mt-2">0</h3>
+                            <p class="text-xs text-icesu-600 font-medium mt-1">All Student_xxxx profiles</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Verified (Full Access)</span>
+                            <h3 id="exco-stat-cleared" class="font-display text-3xl font-extrabold text-emerald-600 mt-2">0</h3>
+                            <p class="text-xs text-slate-500 mt-1">Cleared by Exco_001/002/003</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Awaiting Verification</span>
+                            <h3 id="exco-stat-pending" class="font-display text-3xl font-extrabold text-amber-600 mt-2">0</h3>
+                            <p class="text-xs text-slate-500 mt-1">Locked until approved</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Active Bulletins</span>
+                            <h3 id="exco-stat-bulletins" class="font-display text-3xl font-extrabold text-icesu-700 mt-2">2</h3>
+                            <p class="text-xs text-slate-500 mt-1">Live on student portals</p>
+                        </div>
+                    </div>
+
+                    <!-- Recent Student Registrations Quick Monitor -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                            <div>
+                                <h3 class="font-display font-bold text-lg text-slate-900">Live Student Onboarding & Clearance Monitor</h3>
+                                <p class="text-xs text-slate-500">Approve new sign-ups or toggle Exco clearance status in real time</p>
+                            </div>
+                            <button onclick="switchTab('exco-students')" class="text-xs font-semibold text-icesu-600 bg-icesu-50 hover:bg-icesu-100 px-3.5 py-2 rounded-xl self-start sm:self-auto">
+                                Open Full Directory
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                        <th class="py-3 px-4">Student Name</th>
+                                        <th class="py-3 px-4">Student ID</th>
+                                        <th class="py-3 px-4">Department / Level</th>
+                                        <th class="py-3 px-4">Dues Status</th>
+                                        <th class="py-3 px-4">Registration Status</th>
+                                        <th class="py-3 px-4 text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="exco-recent-students-body" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- EXCO ADMIN TAB 2: FULL STUDENT DIRECTORY   -->
+                <!-- ========================================== -->
+                <section id="view-exco-students" class="tab-view hidden space-y-6 fade-in">
+                    <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="font-display font-bold text-xl text-slate-900">ICESU Registered Students Directory</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Search and audit all registered students across departments</p>
+                        </div>
+                        <input type="text" id="exco-search-input" onkeyup="renderExcoTables()" placeholder="Search name or matric no..." class="px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-icesu-600 w-full sm:w-64">
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-icesu-900 text-white text-[11px] font-bold uppercase tracking-wider">
+                                        <th class="py-3.5 px-6">Student Name</th>
+                                        <th class="py-3.5 px-6">Student ID</th>
+                                        <th class="py-3.5 px-6">Department</th>
+                                        <th class="py-3.5 px-6">Level</th>
+                                        <th class="py-3.5 px-6">Dues</th>
+                                        <th class="py-3.5 px-6">Registration Status</th>
+                                        <th class="py-3.5 px-6 text-right">Exco Control</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="exco-full-students-body" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- EXCO ADMIN TAB 3: POST ANNOUNCEMENTS       -->
+                <!-- ========================================== -->
+                <section id="view-exco-bulletins" class="tab-view hidden space-y-6 fade-in">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Create Announcement Form -->
+                        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs h-fit">
+                            <h2 class="font-display font-bold text-lg text-slate-900 mb-1">Broadcast Student Notice</h2>
+                            <p class="text-xs text-slate-500 mb-4">Announcements appear immediately on every student's dashboard.</p>
+                            <form id="exco-bulletin-form" class="space-y-3.5">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Category Tag</label>
+                                    <select id="bulletin-tag" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold">
+                                        <option value="Exco Notice">Exco Notice</option>
+                                        <option value="Academic">Academic</option>
+                                        <option value="Welfare & Dues">Welfare & Dues</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Headline</label>
+                                    <input type="text" id="bulletin-title" required placeholder="e.g. SUG Health Week & Free Medical Checkup" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-icesu-600">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Message Body</label>
+                                    <textarea id="bulletin-body" rows="3" required placeholder="Write clear details for all students..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-icesu-600"></textarea>
+                                </div>
+                                <button type="submit" class="w-full py-2.5 bg-icesu-600 hover:bg-icesu-700 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm transition-all">
+                                    <i class="fa-solid fa-paper-plane mr-1.5"></i> Publish to Student Portal
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Active Bulletins List -->
+                        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
+                            <h3 class="font-display font-bold text-lg text-slate-900 mb-4">Published Portal Announcements</h3>
+                            <div id="exco-bulletin-manage-list" class="space-y-3">
+                                <!-- Populated via JS -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Portal logic: Netlify Identity for logins, /api for saved records -->
+    <script type="module">
+        import { acceptInvite, getUser, handleAuthCallback, login, logout, requestPasswordRecovery, signup, updateUser } from "./identity.js";
+
+        const REFRESH_MS = 15000;
+        let studentsDB = [];
+        let bulletinsDB = [];
+        let lastPortal = '';
+        let refreshTimer = null;
+        let finishingProfile = false; // signed in, but no student record saved yet
+
+        async function api(path, method = 'GET', body) {
+            const res = await fetch('/api/' + path, {
+                method,
+                headers: method === 'GET' ? {} : { 'Content-Type': 'application/json' },
+                body: body ? JSON.stringify(body) : undefined,
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw Object.assign(new Error(data.error || 'Something went wrong. Please try again.'), { status: res.status });
+            return data;
+        }
+
+        function setStatus(text) {
+            document.getElementById('cloud-sync-status').textContent = text;
+        }
+
+        // Loads the signed-in person's records and redraws whatever changed.
+        async function refreshPortal() {
+            const portal = await api('portal');
+            const snapshot = JSON.stringify(portal);
+            if (snapshot === lastPortal) return portal;
+            lastPortal = snapshot;
+            if (portal.role === 'none') return portal;
+
+            bulletinsDB = portal.bulletins.map(cleanDoc);
+            if (portal.role === 'exco') {
+                const x = cleanDoc(portal.profile);
+                studentsDB = portal.students.map(cleanDoc);
+                const firstLoad = !currentUser;
+                currentUser = { role: 'exco', data: { name: x.name, code: x.code, id: 'Exco_' + x.code, title: x.title } };
+                if (firstLoad) launchPortal();
+                else { renderExcoTables(); renderBulletins(); }
+            } else {
+                const data = cleanDoc(portal.profile);
+                const firstLoad = !currentUser;
+                currentUser = { role: 'student', data };
+                if (firstLoad) launchPortal();
+                else { syncActiveStudentUI(data); renderBulletins(); }
+            }
+            return portal;
+        }
+
+        // Runs after every successful sign-in.
+        async function enterPortal(user) {
+            const portal = await refreshPortal();
+            if (portal.role === 'none') {
+                // The details typed at sign-up are saved once the email is confirmed.
+                const details = user?.userMetadata?.student;
+                if (!details) return askForStudentDetails();
+                try {
+                    await api('students', 'POST', details);
+                } catch (err) {
+                    showToast(err.message, 'error');
+                    return askForStudentDetails(details);
+                }
+                await refreshPortal();
+            }
+            if (!refreshTimer) refreshTimer = setInterval(async () => {
+                if (document.hidden) return;
+                try { await refreshPortal(); }
+                catch (err) { if (err.status === 401) location.reload(); }
+            }, REFRESH_MS);
+        }
+
+        function askForStudentDetails(details = {}) {
+            finishingProfile = true;
+            switchAuthTab('signup');
+            document.getElementById('signup-heading').textContent = 'Finish Your Student Profile';
+            document.getElementById('signup-intro').textContent = 'You are signed in. Add your student details to continue.';
+            document.getElementById('signup-submit-label').textContent = 'Save & Continue';
+            document.getElementById('signup-credentials').classList.add('hidden');
+            for (const id of ['reg-email', 'reg-pass']) document.getElementById(id).disabled = true;
+            if (details.name) document.getElementById('reg-fullname').value = details.name;
+            if (details.dept) document.getElementById('reg-dept').value = details.dept;
+            if (details.level) document.getElementById('reg-level').value = details.level;
+        }
+
+        // Small dialog for choosing a password: Exco setup, invites and resets.
+        function openPasswordDialog({ title, text, button, withEmail, onSubmit }) {
+            const backdrop = document.getElementById('modal-backdrop');
+            const content = document.getElementById('modal-content');
+            const field = 'w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-icesu-600 focus:bg-white';
+            content.innerHTML = `
+                <form class="space-y-4">
+                    <div>
+                        <h3 class="font-display text-lg font-bold text-slate-900">${title}</h3>
+                        <p class="text-slate-500 text-xs mt-1">${text}</p>
+                    </div>
+                    ${withEmail ? `<label class="block text-xs font-semibold text-slate-600">Email Address<input type="email" name="email" required autocomplete="email" class="${field} mt-1.5"></label>` : ''}
+                    <label class="block text-xs font-semibold text-slate-600">New Password<input type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="Min. 8 characters" class="${field} mt-1.5"></label>
+                    <button type="submit" class="w-full py-3 px-4 bg-icesu-600 hover:bg-icesu-700 text-white font-semibold text-sm rounded-xl transition-all">${button}</button>
+                    ${withEmail ? '<button type="button" data-close class="w-full text-xs font-semibold text-slate-500 hover:text-slate-800">Cancel</button>' : ''}
+                </form>`;
+            const close = () => {
+                backdrop.classList.replace('flex', 'hidden');
+                content.classList.add('scale-95', 'opacity-0');
+            };
+            backdrop.classList.replace('hidden', 'flex');
+            content.classList.remove('scale-95', 'opacity-0');
+            content.querySelector('[data-close]')?.addEventListener('click', close);
+            const form = content.querySelector('form');
+            form.querySelector('input').focus();
+            form.addEventListener('submit', async e => {
+                e.preventDefault();
+                const submit = form.querySelector('[type=submit]');
+                submit.disabled = true;
+                try {
+                    await onSubmit(form.elements.password.value, form.elements.email?.value.trim());
+                    close();
+                } catch (err) {
+                    console.error(err);
+                    showToast('That did not work. Check your details and try again.', 'error');
+                } finally { submit.disabled = false; }
+            });
+        }
+
+        window.openExcoSetup = function() {
+            openPasswordDialog({
+                title: 'Exco Account Setup',
+                text: 'Use the email address registered for your Exco position. A confirmation link is sent to it.',
+                button: 'Create Exco Login',
+                withEmail: true,
+                async onSubmit(password, email) {
+                    const user = await signup(email, password);
+                    if (user.confirmedAt) return enterPortal(user);
+                    showToast('Check your email and open the confirmation link to continue.', 'info');
+                },
+            });
+        };
+
+        async function startPortal() {
+            try {
+                // Handles links from confirmation, password reset and invite emails.
+                const callback = await handleAuthCallback();
+                if (callback?.type === 'recovery') {
+                    setStatus('Choose a new password to continue.');
+                    return openPasswordDialog({
+                        title: 'Choose a New Password',
+                        text: 'You will use it the next time you sign in.',
+                        button: 'Save Password',
+                        async onSubmit(password) {
+                            const user = await updateUser({ password });
+                            showToast('Password updated.', 'success');
+                            await enterPortal(user);
+                        },
+                    });
+                }
+                if (callback?.type === 'invite') {
+                    setStatus('Choose a password to accept your invitation.');
+                    return openPasswordDialog({
+                        title: 'Welcome to the ICESU Portal',
+                        text: 'Choose a password to finish setting up your account.',
+                        button: 'Create Account',
+                        async onSubmit(password) {
+                            const invited = await acceptInvite(callback.token, password);
+                            history.replaceState(null, '', location.pathname);
+                            await enterPortal(await login(invited.email, password));
+                        },
+                    });
+                }
+                if (callback?.type === 'confirmation') showToast('Email confirmed. You are signed in.', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('That link has expired or was already used.', 'error');
+                history.replaceState(null, '', location.pathname);
+            }
+            setStatus('Secure ICESU database');
+            const user = await getUser();
+            if (!user) return;
+            try { await enterPortal(user); }
+            catch (err) {
+                console.error(err);
+                if (err.status !== 401) showToast('Could not load your records.', 'error');
+            }
+        }
+
+        const coursesData = [
+            { code: 'ETMP 101', title: 'Financial Market Infrastructure (CBN, SEC, NGX, FMDQ, CSCS)', type: '1st Semester', units: 3, lecturer: 'Prof. M. O. Oke (EKSU)', registered: true },
+            { code: 'ETMP 103', title: 'Money Market (T-Bills, Commercial Papers, Repos)', type: '1st Semester', units: 3, lecturer: 'Prof. A. O. Adaramola (EKSU)', registered: true },
+            { code: 'ETMP 105', title: 'Market Misconduct, Risk Management & Enterprise Risk (VaR)', type: '1st Semester', units: 3, lecturer: 'Prof. L. A. Sulaiman (EKSU)', registered: true },
+            { code: 'ETMP 107', title: 'Financial Institution, Capital & Commodity Market Operation', type: '1st Semester', units: 3, lecturer: 'Prof. B. A. Azeez (EKSU)', registered: true },
+            { code: 'ETMP 102', title: 'Legal & Regulatory Framework (ISA 2007 & SEC Rules)', type: '2nd Semester', units: 3, lecturer: 'Segun Akintoye (FMDQ)', registered: true },
+            { code: 'ETMP 104', title: 'Capital Market & SEC Regulatory Framework', type: '2nd Semester', units: 3, lecturer: 'Dipo Omotosho (FMDQ)', registered: true },
+            { code: 'ETMP 106', title: 'Foreign Exchange (FX) Market Participants & Trade Lifecycle', type: '2nd Semester', units: 3, lecturer: 'Sola Kojo (CAVIDEL)', registered: true },
+            { code: 'ETMP 108', title: 'Market Simulation, Currency Arbitrage & Practical Trading', type: '2nd Semester', units: 4, lecturer: 'Dipo Odeyemi (CAVIDEL CEO)', registered: true },
+        ];
+
+        let currentUser = null; // { role: 'student' | 'exco', data: object }
+
+        // --- AUTHENTICATION TAB & FORM HANDLERS ---
+        window.switchAuthTab = function(mode) {
+            const signInForm = document.getElementById('signin-form');
+            const signUpForm = document.getElementById('signup-form');
+            const btnIn = document.getElementById('tab-btn-signin');
+            const btnUp = document.getElementById('tab-btn-signup');
+
+            if (mode === 'signin') {
+                signInForm.classList.remove('hidden');
+                signUpForm.classList.add('hidden');
+                btnIn.className = 'flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-lg bg-white text-icesu-700 shadow-xs transition-all';
+                btnUp.className = 'flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-lg text-slate-500 hover:text-slate-800 transition-all';
+            } else {
+                signUpForm.classList.remove('hidden');
+                signInForm.classList.add('hidden');
+                btnUp.className = 'flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-lg bg-white text-icesu-700 shadow-xs transition-all';
+                btnIn.className = 'flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-lg text-slate-500 hover:text-slate-800 transition-all';
+            }
+        };
+
+        // Records are cleaned on the way in, so typed text can never run as code
+        const clean = v => typeof v === 'string' ? v.replace(/[<>"'`]/g, c => ({'<':'‹','>':'›','"':'”',"'":'’','`':'’'})[c]) : v;
+        const cleanDoc = d => Object.fromEntries(Object.entries(d).map(([k, v]) => [k, clean(v)]));
+
+        document.getElementById('signin-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            try {
+                const user = await login(document.getElementById('login-id').value.trim(), document.getElementById('login-pass').value);
+                await enterPortal(user);
+                this.reset();
+            } catch (err) {
+                console.error(err);
+                if (/not confirmed/i.test(err.message)) showToast('Confirm your email first. Check your inbox for the link.', 'error');
+                else if (err.name === 'AuthError' && err.status < 500) showToast('Wrong email or password.', 'error');
+                else showToast('Could not sign you in. Please try again.', 'error');
+            }
+        });
+
+        window.resetPassword = async function() {
+            const email = document.getElementById('login-id').value.trim();
+            if (!email) return showToast('Type your email address first.', 'info');
+            try { await requestPasswordRecovery(email); } catch (e) { console.error(e); }
+            showToast('If that email is registered, a reset link has been sent.', 'info');
+        };
+
+        document.getElementById('signup-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const val = id => clean(document.getElementById(id).value.trim());
+            const raw = val('reg-matric');
+            if (!/^Student_[a-z0-9]{4}$/i.test(raw)) return showToast('Use the format Student_xxxx (e.g. Student_1024)', 'error');
+            const matric = 'Student_' + raw.slice(8).toUpperCase();
+            const details = { matric, name: val('reg-fullname'), dept: val('reg-dept'), level: val('reg-level') };
+            const submit = this.querySelector('[type=submit]');
+            submit.disabled = true;
+            try {
+                if (finishingProfile) {
+                    await api('students', 'POST', details);
+                    return await enterPortal();
+                }
+                const { available } = await api('student-ids/' + encodeURIComponent(matric));
+                if (!available) return showToast('That Student ID is already taken.', 'error');
+                const user = await signup(val('reg-email'), document.getElementById('reg-pass').value, { full_name: details.name, student: details });
+                if (user.confirmedAt) return await enterPortal(user);
+                this.reset();
+                switchAuthTab('signin');
+                showToast('Account created. Open the link in your email to confirm it.', 'info');
+            } catch (err) {
+                console.error(err);
+                if (err.name === 'AuthError') showToast(/already/i.test(err.message) ? 'This email is already registered.' : 'Sign-up failed. Check your details.', 'error');
+                else showToast(err.message, 'error');
+            } finally { submit.disabled = false; }
+        });
+
+        window.signOutUser = async function() {
+            await logout();
+            location.reload();
+        };
+
+        function syncActiveStudentUI(s) {
+            const initials = s.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+            document.getElementById('sidebar-role-badge').textContent = s.verified ? 'Registered Student' : 'Unverified Student';
+            document.getElementById('sidebar-user-name').textContent = s.name;
+            document.getElementById('sidebar-user-dept').textContent = s.dept;
+            document.getElementById('sidebar-user-status').textContent = `${s.level} • ${s.verified ? 'Verified ✓' : 'Locked (Pending)'}`;
+            document.getElementById('sidebar-avatar').src = `https://placehold.co/100x100/dbeafe/1e40af?text=${initials}`;
+            document.getElementById('header-avatar').src = `https://placehold.co/100x100/2563eb/ffffff?text=${initials}`;
+            document.getElementById('header-matric').textContent = s.matric;
+            document.getElementById('header-status-text').textContent = s.verified ? '● Registered & Verified' : '● Pending Exco Approval';
+            document.getElementById('header-status-text').className = s.verified ? 'text-[10px] text-emerald-600 font-semibold mt-0.5' : 'text-[10px] text-amber-600 font-semibold mt-0.5';
+
+            // Toggle Lock vs Verified Banners
+            const lockBanner = document.getElementById('unverified-lock-banner');
+            const verifiedBanner = document.getElementById('verified-student-banner');
+            const lockIcons = document.querySelectorAll('.verify-lock-icon');
+
+            if (s.verified) {
+                lockBanner.classList.add('hidden');
+                verifiedBanner.classList.remove('hidden');
+                lockIcons.forEach(icon => icon.classList.add('hidden'));
+            } else {
+                document.getElementById('banner-student-id').textContent = s.matric;
+                lockBanner.classList.remove('hidden');
+                verifiedBanner.classList.add('hidden');
+                lockIcons.forEach(icon => icon.classList.remove('hidden'));
+            }
+
+            document.getElementById('dash-welcome-name').textContent = `Welcome, ${s.name}!`;
+            const clearanceEl = document.getElementById('dash-clearance-status');
+            clearanceEl.textContent = s.verified ? 'Verified ✓' : 'Pending Exco';
+            clearanceEl.className = s.verified ? 'font-display text-xl font-extrabold text-emerald-600 mt-1' : 'font-display text-xl font-extrabold text-amber-600 mt-1';
+
+            updateStudentBalanceUI(s.balance);
+
+            document.getElementById('profile-full-name').textContent = s.name;
+            document.getElementById('profile-matric').textContent = s.matric;
+            document.getElementById('profile-dept').textContent = s.dept;
+            document.getElementById('profile-level').textContent = s.level;
+            document.getElementById('profile-email').textContent = s.email;
+        }
+
+        // --- LAUNCH PORTAL BASED ON ROLE (STUDENT VS EXCO) ---
+        function launchPortal() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('portal-app').classList.remove('hidden');
+
+            const studentNav = document.getElementById('student-nav');
+            const excoNav = document.getElementById('exco-nav');
+            const excoPill = document.getElementById('header-exco-pill');
+
+            if (currentUser.role === 'exco') {
+                studentNav.classList.add('hidden');
+                excoNav.classList.remove('hidden');
+                excoPill.classList.remove('hidden');
+                excoPill.textContent = `EXCO ${currentUser.data.code} ACCESS`;
+
+                document.getElementById('sidebar-role-badge').textContent = `Exco (${currentUser.data.code})`;
+                document.getElementById('sidebar-user-name').textContent = currentUser.data.name;
+                document.getElementById('sidebar-user-dept').textContent = currentUser.data.title;
+                document.getElementById('sidebar-user-status').textContent = `Code ${currentUser.data.code} • Admin Active`;
+                document.getElementById('sidebar-avatar').src = `https://placehold.co/100x100/f59e0b/1e3a8a?text=${currentUser.data.code}`;
+                document.getElementById('header-avatar').src = `https://placehold.co/100x100/f59e0b/1e3a8a?text=${currentUser.data.code}`;
+                document.getElementById('header-matric').textContent = currentUser.data.id;
+                document.getElementById('header-status-text').textContent = `● ${currentUser.data.title}`;
+                document.getElementById('exco-welcome-title').textContent = `Welcome, ${currentUser.data.name} — ${currentUser.data.title}`;
+
+                renderExcoTables();
+                renderBulletins();
+                switchTab('exco-overview');
+            } else {
+                excoNav.classList.add('hidden');
+                studentNav.classList.remove('hidden');
+                excoPill.classList.add('hidden');
+
+                syncActiveStudentUI(currentUser.data);
+                renderCourses();
+                renderResults();
+                renderBulletins();
+                switchTab('dashboard');
+            }
+        }
+
+        function updateStudentBalanceUI(balance) {
+            document.getElementById('dash-balance').textContent = `₦${balance.toLocaleString()}`;
+            document.getElementById('finance-outstanding').textContent = `₦${balance.toLocaleString()}.00`;
+            const dueBadge = document.getElementById('nav-due-badge');
+            const payBtn = document.getElementById('pay-now-btn');
+
+            if (balance <= 0) {
+                dueBadge.classList.add('hidden');
+                payBtn.disabled = true;
+                payBtn.className = 'mt-6 w-full py-3 px-4 bg-emerald-400 text-icesu-950 font-bold text-xs sm:text-sm rounded-xl shadow-md flex items-center justify-center gap-2';
+                payBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> All Fees & Dues Cleared';
+            } else {
+                dueBadge.classList.remove('hidden');
+                payBtn.disabled = false;
+                payBtn.className = 'mt-6 w-full py-3 px-4 bg-white text-icesu-900 hover:bg-icesu-50 font-bold text-xs sm:text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2';
+                payBtn.innerHTML = '<i class="fa-solid fa-credit-card"></i> Pay Outstanding Balance';
+            }
+        }
+
+        // --- NAVIGATION & UI CONTROLS ---
+        window.switchTab = function(tabId) {
+            // Gate restricted student tabs if student has not yet been verified by Excos
+            const restrictedTabs = ['courses', 'results', 'timetable', 'finance'];
+            if (currentUser && currentUser.role === 'student' && !currentUser.data.verified && restrictedTabs.includes(tabId)) {
+                showToast('Access Locked: Please wait for an ICESU Exco (Exco_001, Exco_002, or Exco_003) to verify your account.', 'error');
+                return;
+            }
+
+            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`view-${tabId}`);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.classList.add('bg-icesu-600', 'text-white', 'shadow-md');
+                    btn.classList.remove('text-icesu-200', 'hover:bg-icesu-800/70');
+                } else {
+                    btn.classList.remove('bg-icesu-600', 'text-white', 'shadow-md');
+                    btn.classList.add('text-icesu-200', 'hover:bg-icesu-800/70');
+                }
+            });
+
+            const titles = {
+                dashboard: 'Student Dashboard',
+                courses: 'Course Registration',
+                results: 'Results & Transcript',
+                timetable: 'Class Timetable',
+                finance: 'Tuition & Exco Dues',
+                profile: 'Student Profile',
+                'exco-overview': 'Exco Monitoring Console',
+                'exco-students': 'Student Directory & Clearance',
+                'exco-bulletins': 'Exco Broadcast Center'
+            };
+            document.getElementById('page-title').textContent = titles[tabId] || 'ICESU Portal';
+
+            const sidebar = document.getElementById('sidebar');
+            if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+                toggleSidebar();
+            }
+        };
+
+        window.toggleSidebar = function() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-backdrop').classList.toggle('hidden');
+        };
+
+        window.toggleNotifications = function() {
+            document.getElementById('notif-dropdown').classList.toggle('hidden');
+        };
+
+        // --- EXCO ADMIN MONITORING FUNCTIONS ---
+        window.renderExcoTables = function() {
+            const query = (document.getElementById('exco-search-input')?.value || '').toLowerCase();
+            const filtered = studentsDB.filter(s =>
+                s.name.toLowerCase().includes(query) ||
+                s.matric.toLowerCase().includes(query) ||
+                s.dept.toLowerCase().includes(query)
+            );
+
+            document.getElementById('exco-stat-total').textContent = studentsDB.length;
+            document.getElementById('exco-stat-cleared').textContent = studentsDB.filter(s => s.verified).length;
+            document.getElementById('exco-stat-pending').textContent = studentsDB.filter(s => !s.verified).length;
+            document.getElementById('exco-stat-bulletins').textContent = bulletinsDB.length;
+
+            const recentBody = document.getElementById('exco-recent-students-body');
+            recentBody.innerHTML = '';
+            studentsDB.forEach((s) => {
+                recentBody.innerHTML += `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="py-3.5 px-4 font-semibold text-slate-900">
+                            ${s.name}
+                            <span class="block text-[10px] font-semibold ${s.verified ? 'text-emerald-600' : 'text-amber-600'}">
+                                ${s.verified ? '● Registered Student' : '● New Sign-Up (Locked)'}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 font-mono text-xs text-icesu-700 font-bold">${s.matric}</td>
+                        <td class="py-3.5 px-4 text-slate-600">${s.dept} <span class="text-xs text-slate-400">(${s.level})</span></td>
+                        <td class="py-3.5 px-4">
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${s.balance === 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                                ${s.balance === 0 ? 'Paid' : `₦${s.balance.toLocaleString()} Owing`}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${s.verified ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                                <i class="fa-solid ${s.verified ? 'fa-circle-check' : 'fa-clock'} text-[10px]"></i>
+                                ${s.verified ? 'Verified Student' : 'Awaiting Approval'}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-right">
+                            ${s.balance > 0 ? `<button onclick="markPaid('${s.id}')" class="px-3 py-1.5 mr-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700">Mark Paid</button>` : ''}<button onclick="toggleStudentVerification('${s.matric}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${s.verified ? 'bg-slate-100 text-slate-600 hover:bg-red-50 hover:text-red-600' : 'bg-icesu-600 text-white hover:bg-icesu-700 shadow-xs'}">
+                                ${s.verified ? 'Revoke Access' : 'Verify & Unlock'}
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            const fullBody = document.getElementById('exco-full-students-body');
+            fullBody.innerHTML = '';
+            filtered.forEach((s) => {
+                fullBody.innerHTML += `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="py-3.5 px-6 font-semibold text-slate-900">
+                            ${s.name}
+                            <span class="block text-[10px] font-semibold ${s.verified ? 'text-emerald-600' : 'text-amber-600'}">
+                                ${s.verified ? '● Registered Student' : '● New Sign-Up (Locked)'}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-6 font-mono text-xs text-icesu-700 font-bold">${s.matric}</td>
+                        <td class="py-3.5 px-6 text-slate-600">${s.dept}</td>
+                        <td class="py-3.5 px-6 text-slate-600">${s.level}</td>
+                        <td class="py-3.5 px-6">
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${s.balance === 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                                ${s.balance === 0 ? 'Cleared' : 'Owing'}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-6">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${s.verified ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                                <i class="fa-solid ${s.verified ? 'fa-circle-check' : 'fa-clock'} text-[10px]"></i>
+                                ${s.verified ? 'Verified Student' : 'Awaiting Approval'}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-6 text-right">
+                            ${s.balance > 0 ? `<button onclick="markPaid('${s.id}')" class="px-3 py-1.5 mr-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700">Mark Paid</button>` : ''}<button onclick="toggleStudentVerification('${s.matric}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${s.verified ? 'bg-red-50 text-red-600' : 'bg-icesu-600 text-white shadow-xs'}">
+                                ${s.verified ? 'Revoke' : 'Verify & Unlock'}
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        };
+
+        window.toggleStudentVerification = async function(matric) {
+            const st = studentsDB.find(s => s.matric === matric);
+            if (!st) return;
+            try {
+                await api('students/' + st.id, 'PATCH', { verified: !st.verified });
+                await refreshPortal();
+                showToast(`${st.name} is now ${st.verified ? 'Unverified' : 'Verified'}.`, 'success');
+            } catch (e) { showToast('Could not update. Are you signed in as an Exco?', 'error'); }
+        };
+
+        // --- BULLETINS (SHARED IN REAL TIME BETWEEN EXCO & STUDENTS) ---
+        function renderBulletins() {
+            const studentList = document.getElementById('student-bulletin-list');
+            const excoList = document.getElementById('exco-bulletin-manage-list');
+
+            if (studentList) {
+                studentList.innerHTML = bulletinsDB.map(b => `
+                    <div class="p-3.5 rounded-xl bg-icesu-50/70 border border-icesu-100">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-icesu-700 bg-icesu-100 px-2 py-0.5 rounded">${b.tag}</span>
+                        <h4 class="font-semibold text-sm text-slate-900 mt-1.5">${b.title}</h4>
+                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">${b.body}</p>
+                    </div>
+                `).join('');
+            }
+
+            if (excoList) {
+                excoList.innerHTML = bulletinsDB.map((b) => `
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 flex items-start justify-between gap-4">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-icesu-700 bg-icesu-100 px-2 py-0.5 rounded">${b.tag}</span>
+                            <h4 class="font-bold text-sm text-slate-900 mt-1.5">${b.title}</h4>
+                            <p class="text-xs text-slate-600 mt-1">${b.body}</p>
+                        </div>
+                        <button onclick="deleteBulletin('${b.id}')" class="text-xs text-red-500 hover:text-red-700 p-1.5" title="Delete Notice">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        document.getElementById('exco-bulletin-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const val = id => clean(document.getElementById(id).value);
+            try {
+                await api('bulletins', 'POST', { tag: val('bulletin-tag'), title: val('bulletin-title'), body: val('bulletin-body') });
+                await refreshPortal();
+                this.reset();
+                showToast('Announcement posted.', 'success');
+            } catch (err) { showToast('Could not post announcement.', 'error'); }
+        });
+
+        window.deleteBulletin = async function(id) {
+            try { await api('bulletins/' + id, 'DELETE'); await refreshPortal(); showToast('Announcement removed.', 'info'); }
+            catch (e) { showToast('Could not remove announcement.', 'error'); }
+        };
+
+        // --- STUDENT COURSES, RESULTS & PAYMENTS ---
+        function renderCourses() {
+            const tbody = document.getElementById('course-list-body');
+            tbody.innerHTML = '';
+            let totalUnits = 0;
+            let totalCourses = 0;
+
+            coursesData.forEach((course) => {
+                if (course.registered) {
+                    totalUnits += course.units;
+                    totalCourses++;
+                }
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="py-4 px-6 font-bold text-icesu-700">${course.code}</td>
+                        <td class="py-4 px-6 font-medium text-slate-800">${course.title}</td>
+                        <td class="py-4 px-6"><span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-icesu-100 text-icesu-700">${course.type}</span></td>
+                        <td class="py-4 px-6 text-center font-bold text-slate-700">${course.units}</td>
+                        <td class="py-4 px-6 text-slate-500 text-xs">${course.lecturer}</td>
+                        <td class="py-4 px-6 text-right">
+                            <span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-lg"><i class="fa-solid fa-lock text-[10px]"></i> Core Module</span>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('reg-total-units').textContent = totalUnits;
+            document.getElementById('dash-units-count').textContent = totalUnits;
+            document.getElementById('dash-courses-count').textContent = `${totalCourses} Modules`;
+        }
+
+        window.submitCourseRegistration = function() {
+            showToast('Course Registration Form locked & submitted!', 'success');
+        };
+
+        window.renderResults = function() {
+            document.getElementById('results-table-body').innerHTML = '<tr><td colspan="8" class="py-8 text-center text-slate-500">No results have been published yet.</td></tr>';
+        };
+
+        window.openPaymentModal = function() {
+            showToast('Pay your dues to an ICESU Exco. Your status updates once the Exco confirms it.', 'info');
+        };
+
+        window.markPaid = async function(uid) {
+            if (!confirm('Confirm that you received this payment?')) return;
+            try { await api('students/' + uid, 'PATCH', { paid: true }); await refreshPortal(); }
+            catch (e) { showToast('Could not update payment.', 'error'); }
+        };
+
+        // --- TOAST NOTIFICATIONS ---
+        window.showToast = function(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-icesu-900 text-white border-icesu-700',
+                error: 'bg-red-600 text-white border-red-500',
+                info: 'bg-white text-slate-800 border-slate-200'
+            };
+            const icons = {
+                success: '<i class="fa-solid fa-circle-check text-emerald-400"></i>',
+                error: '<i class="fa-solid fa-circle-exclamation text-white"></i>',
+                info: '<i class="fa-solid fa-circle-info text-icesu-600"></i>'
+            };
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border text-xs font-semibold transform transition-all duration-300 translate-y-2 opacity-0 ${styles[type]}`;
+            toast.innerHTML = `${icons[type]} <span>${message}</span>`;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        };
+
+        // Start the portal on load
+        startPortal();
+    </script>
+</body>
+</html>
