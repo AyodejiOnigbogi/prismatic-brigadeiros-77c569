@@ -5,6 +5,7 @@ export {
   handleAuthCallback,
   login,
   logout,
+  refreshSession,
   requestPasswordRecovery,
   signup,
   updateUser,

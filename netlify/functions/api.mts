@@ -1,5 +1,5 @@
-import type { Config } from "@netlify/functions";
-import { getUser } from "@netlify/identity";
+import type { Config, Context } from "@netlify/functions";
+import { getIdentityConfig } from "@netlify/identity";
 import { desc, eq } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { bulletins, excos, students } from "../../db/schema.js";
@@ -23,7 +23,43 @@ const normaliseMatric = (value: unknown) => {
 
 const listBulletins = () => db.select().from(bulletins).orderBy(desc(bulletins.createdAt)).limit(100);
 
-export default async (req: Request) => {
+type Visitor = { id: string; email: string; confirmed: boolean };
+
+// Asks Identity who the visitor is, using the visitor's own session cookie.
+// getUser() from @netlify/identity can't do this here: in a deployed function it
+// sends the site's operator token instead of the cookie, so it never gets the
+// visitor's account and drops the confirmed date this API depends on.
+async function getVisitor(context: Context): Promise<Visitor | Response> {
+  const token = context.cookies.get("nf_jwt");
+  if (!token) return fail("Please sign in.", 401);
+  const identityUrl = getIdentityConfig()?.url;
+  if (!identityUrl) {
+    console.error("Identity URL is not available");
+    return fail("The login service is not available. Please try again shortly.", 503);
+  }
+  let res: Response;
+  let account: { id?: string; email?: string; confirmed_at?: string | null; msg?: string };
+  try {
+    res = await fetch(`${identityUrl}/user`, {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(5000),
+    });
+    account = await res.json();
+  } catch (err) {
+    console.error("Identity request failed:", err);
+    return fail("The login service did not respond. Please try again shortly.", 503);
+  }
+  if (!res.ok) {
+    console.warn(`Identity rejected a session: ${res.status} ${account?.msg ?? ""}`);
+    return res.status >= 500 || res.status === 429
+      ? fail("The login service is busy. Please try again shortly.", 503)
+      : fail("Your session has expired or is not valid. Please sign in again.", 401);
+  }
+  if (!account?.id || !account.email) return fail("Your account has no email address.", 403);
+  return { id: account.id, email: account.email, confirmed: Boolean(account.confirmed_at) };
+}
+
+export default async (req: Request, context: Context) => {
   const [resource, id] = new URL(req.url).pathname.replace(/^\/api\//, "").split("/");
   const route = `${req.method} ${resource}`;
 
@@ -41,9 +77,10 @@ export default async (req: Request) => {
     return fail("Expected JSON", 415);
   }
 
-  const user = await getUser();
+  const user = await getVisitor(context);
+  if (user instanceof Response) return user;
   // Exco access depends on the email address, so it must be a confirmed one.
-  if (!user?.email || !user.confirmedAt) return fail("Please sign in.", 401);
+  if (!user.confirmed) return fail("Confirm your email first. Check your inbox for the link.", 403);
   const email = user.email.toLowerCase();
   const [exco] = await db.select().from(excos).where(eq(excos.email, email));
 

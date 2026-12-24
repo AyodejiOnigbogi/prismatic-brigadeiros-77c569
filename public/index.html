@@ -927,7 +927,7 @@
 
     <!-- Portal logic: Netlify Identity for logins, /api for saved records -->
     <script type="module">
-        import { acceptInvite, getUser, handleAuthCallback, login, logout, requestPasswordRecovery, signup, updateUser } from "./identity.js";
+        import { acceptInvite, getUser, handleAuthCallback, login, logout, refreshSession, requestPasswordRecovery, signup, updateUser } from "./identity.js";
 
         const REFRESH_MS = 15000;
         let studentsDB = [];
@@ -936,7 +936,11 @@
         let refreshTimer = null;
         let finishingProfile = false; // signed in, but no student record saved yet
 
+        // The real reason something failed, without Identity's "invalid_grant:" style code.
+        const errorText = err => String(err?.message || '').replace(/^[a-z]+(_[a-z]+)+:\s*/, '') || 'Unknown error. Please try again.';
+
         async function api(path, method = 'GET', body) {
+            await refreshSession(); // renews an expired login; does nothing while it is still valid
             const res = await fetch('/api/' + path, {
                 method,
                 headers: method === 'GET' ? {} : { 'Content-Type': 'application/json' },
@@ -1046,7 +1050,7 @@
                     close();
                 } catch (err) {
                     console.error(err);
-                    showToast('That did not work. Check your details and try again.', 'error');
+                    showToast(errorText(err), 'error');
                 } finally { submit.disabled = false; }
             });
         }
@@ -1107,7 +1111,7 @@
             try { await enterPortal(user); }
             catch (err) {
                 console.error(err);
-                if (err.status !== 401) showToast('Could not load your records.', 'error');
+                showToast(errorText(err), 'error');
             }
         }
 
@@ -1157,8 +1161,7 @@
             } catch (err) {
                 console.error(err);
                 if (/not confirmed/i.test(err.message)) showToast('Confirm your email first. Check your inbox for the link.', 'error');
-                else if (err.name === 'AuthError' && err.status < 500) showToast('Wrong email or password.', 'error');
-                else showToast('Could not sign you in. Please try again.', 'error');
+                else showToast(errorText(err), 'error');
             }
         });
 
@@ -1192,8 +1195,7 @@
                 showToast('Account created. Open the link in your email to confirm it.', 'info');
             } catch (err) {
                 console.error(err);
-                if (err.name === 'AuthError') showToast(/already/i.test(err.message) ? 'This email is already registered.' : 'Sign-up failed. Check your details.', 'error');
-                else showToast(err.message, 'error');
+                showToast(errorText(err), 'error');
             } finally { submit.disabled = false; }
         });
 
@@ -1558,13 +1560,14 @@
                 info: '<i class="fa-solid fa-circle-info text-icesu-600"></i>'
             };
             toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border text-xs font-semibold transform transition-all duration-300 translate-y-2 opacity-0 ${styles[type]}`;
-            toast.innerHTML = `${icons[type]} <span>${message}</span>`;
+            toast.innerHTML = `${icons[type]} <span></span>`;
+            toast.querySelector('span').textContent = message;
             container.appendChild(toast);
             requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
             setTimeout(() => {
                 toast.classList.add('translate-y-2', 'opacity-0');
                 setTimeout(() => toast.remove(), 300);
-            }, 3200);
+            }, type === 'error' ? 7000 : 3200);
         };
 
         // Start the portal on load
